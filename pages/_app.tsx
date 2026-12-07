@@ -47,9 +47,30 @@ const cormorant = localFont({
   display: 'swap'
 })
 
+// Reading fonts for article bodies (blog posts and project write-ups):
+// PT Serif for paragraphs, Inter for in-article headings and small UI.
+const ptSerif = localFont({
+  src: [
+    { path: './fonts/PTSerif-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/PTSerif-400-italic.woff2', weight: '400', style: 'italic' },
+    { path: './fonts/PTSerif-700-normal.woff2', weight: '700', style: 'normal' },
+    { path: './fonts/PTSerif-700-italic.woff2', weight: '700', style: 'italic' },
+  ],
+  variable: '--font-ptserif',
+  display: 'swap'
+})
+
+const inter = localFont({
+  src: './fonts/Inter-Variable.woff2',
+  weight: '100 900',
+  style: 'normal',
+  variable: '--font-inter',
+  display: 'swap'
+})
+
 function MyApp({ Component, pageProps }: AppProps) {
   return (
-    <main className={`${titleFont.variable} ${textFont.variable} ${montserrat.variable} ${cormorant.variable}`}>
+    <main className={`${titleFont.variable} ${textFont.variable} ${montserrat.variable} ${cormorant.variable} ${ptSerif.variable} ${inter.variable}`}>
       <Component {...pageProps} />
       <Analytics />
       <SpeedInsights />

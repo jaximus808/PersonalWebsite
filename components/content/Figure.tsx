@@ -2,7 +2,7 @@ import { FramedImage, type Fit, type Ratio } from "./Frame";
 
 export function Caption({ children }: { children: React.ReactNode }) {
   return (
-    <figcaption className="mt-3 text-center text-[0.8rem] font-light leading-relaxed text-white/55">
+    <figcaption className="mt-3 text-center font-inter text-[0.8rem] leading-relaxed text-white/55">
       {children}
     </figcaption>
   );

@@ -68,7 +68,7 @@ export default function ProjectPage({ project, number, rail, older, newer }: Pro
       </div>
       <ReadingSidebar section="projects" items={rail} activeHref={href} />
 
-      <main className="mx-auto w-full max-w-[840px] px-6 pt-28 md:pt-32 pb-24 font-montserrat min-[1200px]:ml-[max(264px,calc(50vw-420px))]">
+      <main className="mx-auto w-full max-w-[760px] px-6 pt-28 md:pt-32 pb-24 font-montserrat min-[1200px]:ml-[max(264px,calc(50vw-380px))]">
         <article>
           <header>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.7rem] uppercase tracking-[0.18em] text-white/60">

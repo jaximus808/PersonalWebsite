@@ -8,6 +8,7 @@
 - **Display / wordmark:** `font-cormorant` (Cormorant, weight 300 light) — high-contrast elegant serif. Used for the hero name and major section headings. This is the site's signature voice; keep it light and let it breathe.
 - **Body / UI:** `font-montserrat` (weight 300–400). Clean, quiet. Small labels/eyebrows: uppercase, wide tracking (`tracking-[0.18em]`), `text-white/60`.
 - **Mono accent:** `font-mono`, used sparingly on the landing page for the hero tagline, plain-text links, and the numbered section labels. Not for body copy.
+- **Reading (blog posts & project write-ups):** article bodies are set for reading, dev-blog style (modeled on mitchellh.com): **PT Serif** 400 paragraphs (`--font-ptserif`, 17px → 18px desktop, line-height 1.75, ~700px column) and small, bold **Inter** headings (`--font-inter`, also tables & captions). Styles live in `components/content/prose.module.css`. Don't put Cormorant or light Montserrat in running text; the page title above the article stays Cormorant.
 - **Legacy:** Tourner (`font-tourner`) and Caviar Dreams (`font-caviar`) are being phased out — do not add new usages.
 
 **Color (on the dark 3D stage)**
