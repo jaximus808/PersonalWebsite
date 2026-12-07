@@ -1,23 +1,60 @@
 ---
 title: "Tandem"
 date: 2026-06-12
-summary: "A shared planning canvas that humans and AI agents co-edit in real time. Connect any MCP-aware agent (Claude, Cursor, Codex) and watch it build a live map, sheet, chart, and timeline you can both edit — one canvas, one link, shared state."
-cover: "/projects/tandem/cover.jpg"
+summary: "Tandem checks every commit a coding agent finishes before it lands. A script reads the commit against rules I saved, then runs the ticket's own check. Open source, runs on one machine, no accounts."
+cover: "/projects/tandem/cover-pane.jpg"
 hideCover: true
 featured: true
 links:
-  - label: "tandemcanvas.com"
-    href: "https://tandemcanvas.com"
+  - label: "GitHub"
+    href: "https://github.com/jaximus808/tandem"
+  - label: "tdmcli.dev"
+    href: "https://tdmcli.dev"
   - label: "npm"
-    href: "https://www.npmjs.com/package/@jaximus/tandem-mcp"
+    href: "https://www.npmjs.com/package/tdmcli"
 legacyName: "Tandem"
 ---
-<TandemBoardDemo />
+Tandem checks every commit a coding agent finishes before it lands. I write rules once, such as "This repo uses SQLite for storage. Ask before adding another datastore." When an agent completes a ticket, a script matches the rules against the lines the commit adds, then runs the ticket's own check command on the exact tree that would land.
 
-Tandem is a real-time canvas where people and AI agents plan together instead of trading text in a chat window. Open one canvas, share one link, and any MCP-aware agent — Claude Code, Cursor, Codex, custom orchestrators — can read and write it live: dropping pins on a map, filling a spreadsheet, deriving charts from that data, laying out an itinerary or roadmap, all while you edit alongside it and watch the agent's cursor move. The core idea is that the artifact is the shared memory. A chat transcript scrolls away; a Tandem canvas is persistent, structured state both sides operate on. It's built around composable modes — Map, Sheets, Charts, Itinerary, Roadmap, Docs — that you add as tabs and that cross-link into one model: a sheet row points at its map pin, a pin ties to a timeline event, and charts derive live from the underlying data. Every agent edit streams over WebSockets with live presence — cursors, auto-follow, and an approval gate so nothing executes without an explicit human OK. The agent side runs entirely over MCP. The @jaximus/tandem-mcp gateway (published to npm) is a thin stdio server: an agent calls canvas.connect with a short code, gets scoped to that canvas, and from then on drives it through a clean tool surface — pin.add, sheet.row.add, chart.add, roadmap_item.update, and so on. The design keeps the MCP layer generic — canvas operations, not vertical opinions — so the same tools work whether an agent is planning a trip, a budget, or a product roadmap. Built as a Go monorepo: a Go API with an HTTP + WebSocket hub backed by Supabase/Postgres, a React + Vite + Tailwind frontend, and the Node MCP gateway. Auth is Google OAuth (no passwords); deploys are push-to-main via GitHub Actions to GCP. Live at tandemcanvas.com.
+A commit that passes lands by itself. A commit that breaks a rule goes back to the agent with the rule's sentence. A commit that adds something no rule covers, such as a new dependency, waits for me while the rest of the fleet keeps working.
 
-<Video
-  src="/projects/tandem/queue-loop.mp4"
-  poster="/projects/tandem/cover.jpg"
-  title="Tandem queue loop"
-/>
+<Figure src="/projects/tandem/pane.png" ratio="wide" caption="The pane. Two lines in TDM-61 match an ask rule, so that ticket waits for an answer. TDM-81 keeps working." alt="The Tandem pane in a terminal. On the left, ticket TDM-61 waits on a question: two added lines in render.ts match the pane-words ask rule, with the agent's reason and the answer keys below. On the right, the fleet: two workers hold TDM-81 and TDM-61, and TDM-81 is still reporting progress." />
+
+The reasoning behind it is in the post [When a coding agent says it's done](/blog/when-a-coding-agent-says-its-done).
+
+## How a ticket lands
+
+1. An agent proposes tickets, each with a check command. Work starts without approval unless a ticket names something a rule denies or asks about.
+2. A worker claims a ticket. The claim is atomic, so two workers never hold the same one. In a git repo the worker gets a worktree made for that ticket alone.
+3. The worker commits there and reports the ticket complete.
+4. The rules and three built-in detectors read the diff that would land. A `deny` match refuses it. An `ask` match, or a new dependency, datastore or secret, holds that ticket with a question for me.
+5. The ticket's check runs on that tree. If it fails, the landing is refused and the worker fixes it.
+6. If it passes, the ticket becomes one commit on the epic's branch, and Tandem writes the command and the result on the ticket.
+
+<Diagram src="/blog/when-a-coding-agent-says-its-done/figures/fig-1.html" title="How a ticket lands" caption="The rules read the lines the commit adds. Then the ticket's own check runs on the tree that would land." />
+
+No model is called anywhere in that path, and an agent's report of its own work is never used to decide. The same commit gets the same answer every time.
+
+## Running a fleet
+
+- `tdm` opens the pane: the board and the open questions in the terminal, beside the agent session, answered with single keys.
+- `tdm keep` keeps a run going with no agent session alive. It has no model in it. It starts a worker for each ready ticket when the machine has room, and starts a ticket again when its worker dies.
+- Rules live outside the repo, so a commit can't loosen its own rule. An agent can propose a rule. Only I can save one.
+
+## What it has built
+
+Cut Sheet is a small app: open an mp4, step to exact frames, pick some, reorder them, export a sheet with timecodes. Tandem built it from an empty repo as one epic of 9 tickets, one Claude Code worker on Opus per ticket, in 19 minutes with no input from me. All 8 acceptance checks pass on a clean checkout. The repo is [jaximus808/cut-sheet](https://github.com/jaximus808/cut-sheet).
+
+<Video src="/blog/when-a-coding-agent-says-its-done/real-app.mp4" poster="/blog/when-a-coding-agent-says-its-done/real-app.jpg" loop caption="Cut Sheet, the app that run produced." />
+
+## How it's built
+
+A Go binary serves the board and keeps it in one SQLite file under `~/.tandem`. There are no accounts. Agents reach it over MCP through `tdmcli`, a stdio MCP server published on npm, which also makes the worktrees, reads the rules, runs the checks and lands the commits. It works with Claude Code, Codex and any other MCP client. MIT licensed.
+
+```bash
+npx -y tdmcli setup
+```
+
+## Where it started
+
+The first version of Tandem was a hosted canvas where people and agents planned together, with maps, sheets, charts and itineraries. The task queue was the part I kept using. In September 2026 I cut the rest and moved it onto my own machine.
