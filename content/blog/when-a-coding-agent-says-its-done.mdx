@@ -59,7 +59,7 @@ The branch stayed put. Once the code used the Factory SDK already in the repo, t
 
 A few things about rules matter more than they look:
 
-- **No model decides what lands.** It's pattern matching on added lines. The same commit gets the same answer every time, and the agent's account of its own work is never part of that answer.
+- **No model decides what lands.** It's pattern matching on added lines. With the same rules, the same commit gets the same answer every time, and the agent's account of its own work is never part of that answer.
 - **A rule has to prove itself before it's saved.** Its patterns have to catch an example line, and Tandem replays it over the repo's last 300 commits so I can see what it would have stopped.
 - **Rules live outside the repo.** The commit being checked can't edit its own rule.
 - **I don't write the patterns.** I describe the rule in chat, the agent proposes it with the patterns and an example, and I save it from my terminal. An agent can propose a rule. It can't put one in force.
@@ -70,7 +70,7 @@ Last month I wrote about [where LLMs fit in robotics](/blog/llms-real-place-in-r
 
 ## Done is a check that passed
 
-A rule says what a commit must not do. It doesn't say the work is finished. For that, each ticket carries its own check, an actual command, written before the work starts:
+A rule says what a commit must not do. It doesn't say the work is finished. For that, a ticket carries its own check, an actual command, written before the work starts:
 
 ```text
 Check: `pnpm --filter mcp-gateway exec tsx --test test/vcs.test.ts`
@@ -93,7 +93,7 @@ Starting a worker for every ready ticket doesn't take intelligence. So the proce
 - **What starts.** A worker for each ready ticket, at most three at a time by default, and only when the machine has room: enough free memory left after the new process, and load under a limit.
 - **What a worker may use.** A memory limit and a time limit, set by me. A worker that goes over is stopped and the reason is posted on its ticket.
 - **What happens when a worker dies.** A claim has to be renewed by progress. After about fifteen minutes of silence the ticket is started again with a new worker.
-- **Who can change any of this.** Me, from my terminal. An agent can't change a limit or a rule from a tool call.
+- **Who can change any of this.** Me, from my terminal. There is no tool an agent can call to change a limit or save a rule.
 
 <Diagram src="/blog/when-a-coding-agent-says-its-done/figures/fig-2.html" title="Keeping a run going" caption="The process that runs the fleet is a loop with no model in it." />
 
@@ -140,6 +140,6 @@ The ideas aren't new either. Lauren Tan's talk [All Code Is Slop (Except Mine)](
 npx -y tdmcli setup
 ```
 
-It's MIT licensed, it runs on one machine, and there are no accounts. It works with Claude Code, Codex and any other MCP client. The code is at [github.com/jaximus808/tandem](https://github.com/jaximus808/tandem) and the docs are at [tdmcli.dev](https://tdmcli.dev).
+It's MIT licensed, it runs on one machine, and there are no accounts. It works with Claude Code, Codex and any other MCP client. The runs in this post used Claude Code. The code is at [github.com/jaximus808/tandem](https://github.com/jaximus808/tandem) and the docs are at [tdmcli.dev](https://tdmcli.dev).
 
 At the hackathon, I knew which SDK we needed before the agents started. That's the kind of decision I'm happy to hand to a script. I'd rather spend the next review figuring out whether the software does what we wanted. At least I can start that review with the commit in front of me.
