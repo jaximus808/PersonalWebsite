@@ -53,13 +53,13 @@ export default function BlogPostPage({ post, rail, older, newer }: Props) {
       <main className="mx-auto w-full max-w-[760px] px-6 pt-28 md:pt-32 pb-24 font-montserrat min-[1200px]:ml-[max(264px,calc(50vw-380px))]">
         <article>
           <header>
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.7rem] uppercase tracking-[0.18em] text-white/60">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-inter text-sm text-white/60">
               <time dateTime={meta.date}>{formatDate(meta.date)}</time>
               <span aria-hidden="true">·</span>
               <span>{meta.readingMinutes} min read</span>
             </p>
 
-            <h1 className="mt-5 font-cormorant font-light text-4xl md:text-6xl leading-[1.08] text-white">
+            <h1 className="mt-3 font-inter font-bold text-3xl md:text-[2.5rem] leading-[1.15] tracking-[-0.02em] text-white [text-wrap:balance]">
               {meta.title}
             </h1>
           </header>

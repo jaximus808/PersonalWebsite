@@ -81,7 +81,7 @@ export default function ProjectPage({ project, number, rail, older, newer }: Pro
               {meta.featured && <span className="text-blue-300/80">Featured</span>}
             </p>
 
-            <h1 className="mt-5 font-cormorant font-light text-5xl md:text-7xl leading-[1.02] text-white">
+            <h1 className="mt-4 font-inter font-bold text-3xl md:text-[2.5rem] leading-[1.15] tracking-[-0.02em] text-white [text-wrap:balance]">
               {meta.title}
             </h1>
 
