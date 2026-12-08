@@ -2,9 +2,9 @@
 title: "When a coding agent says it's done"
 date: 2026-12-07
 ---
-At CalHacks, I asked my swarm of Claude agents to build a robot post-training factory on top of the Factory SDK for long-running agents. After essentially a full day, they reported the work finished. It looked good and matched my expectations, and I recorded a demo of the full pipeline: eval -> data -> fine-tune -> eval loop.
+At CalHacks, my swarm of Claude agents reported the work finished. It looked good and matched my expectations, and I recorded a demo. Then turns out, they didn't even use the SDK I asked them to build on!
 
-Then turns out, my Claude agents didn't even use the Factory SDK! They called the Anthropic API directly and built the long-running agents that way, which would have disqualified me from the Factory SDK sponsor track.
+I had asked for a robot post-training factory on top of the Factory SDK for long-running agents, with the full pipeline: eval -> data -> fine-tune -> eval loop. They called the Anthropic API directly and built the long-running agents that way, which would have disqualified me from the Factory SDK sponsor track.
 
 So I had to quickly ship the changes to get my long-running agents onto the Factory SDK. By then, it was already 4am, and it turned into an all-nighter. Luckily, I still won in a different sponsor category. After this, I realized what is missing within agent swarms.
 
@@ -14,9 +14,9 @@ Trust.
 
 Agents, especially swarms, write code faster than anyone can reasonably assert. This often requires humans to instead assert output for correctness. However, this alone is flawed.
 
-A developer, needing a change to go out, will often interpret results in an optimistic view and relax requirements. This includes ignoring edge cases, not reviewing implementation, and presenting results in misleading ways.
+A developer, needing a change to go out, will often interpret results in an optimistic view and relax requirements. This includes ignoring edge cases and not reviewing implementation.
 
-Misleading presentation is especially problematic, where agents will report a task as done, but do a quick workaround that is not surfaced or glossed over. If you catch it, then you need to burn tokens roasting the agent and grilling it to make a fix properly, and it can still make the same mistake because of the justification it made for its previous work. And if you miss it, there goes prod. I am also confident I am not the only person facing this issue.
+Agents presenting results in misleading ways is especially problematic. An agent will report a task as done, but do a quick workaround that is not surfaced or glossed over. If you catch it, then you need to burn tokens roasting the agent and grilling it to make a fix properly, and it can still make the same mistake because of the justification it made for its previous work. And if you miss it, there goes prod. I am also confident I am not the only person facing this issue.
 
 <TweetGrid ids={["2126750247309426780", "2015883857489522876", "2129245617096380814", "2106138620780261842"]} />
 
