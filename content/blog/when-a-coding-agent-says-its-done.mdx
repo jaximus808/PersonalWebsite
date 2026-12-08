@@ -44,10 +44,6 @@ Yet, I'm still bullish on coding agent swarms, and maybe even software factories
 
 ## Taste
 
-Taste is an oversaturated word to describe the ability for human judgement over AI agent execution. Despite it often just being spammed to pitch a moat to VCs, good engineers need to assert decisions based on complex business, technical, and future requirements.
-
-As mentioned before, these requirements often exceed agent context where agents are effective. Also, accurately writing out requirements is slow and often inaccurate, and having an agent write it out is using the same slop to produce more slop. Requirements also change as implementation follows, and require updating documentation precisely as if you spent the same effort with the initial design work.
-
 With agent development, you must assert requirements agents follow, and decisions must propagate among the entire codebase. Any stale patterns are treated at the same weight as something online, and leaving the agent to decide which to pick creates inconsistent implementations.
 
 ## How can we be better?
@@ -60,6 +56,8 @@ Fundamentally, engineering solutions boil down to decisions and behavior.
 
 <Diagram src="/blog/when-a-coding-agent-says-its-done/figures/fig-3.html" title="A behaviour as a state machine" caption="Nine lines stood for a change of 7 tickets and 31 files." />
 
+When a ticket or epic changes behavior, the pane can draw the state machine from its body so I can see in seconds which events move it from one state to the next. The figure above is from the change that made agent-proposed rules wait in the pane for me to save them. I get one key to save, one to dismiss, one to switch between `deny` and `ask`, and one to undo. The five states fit in nine lines, and the change shipped in `tdmcli` 0.5.9 across 7 tickets and 31 changed files. After the work, the agent charts what it built and Tandem compares that chart to the one in the plan. The charts are an experiment, so nothing gets refused over them and I'll drop them if nobody reads them or they never change a decision.
+
 Decisions can be made in atomic units prior to work and asserted over a significantly larger problem space, and can often build on top of each other quickly. A decision for handling transactions can be applied to multiple different databases and tables for an entire application. One rule about codebase design, and deciding what shared interfaces are allowed, can easily be enforced among a billion-line repo.
 
 ### My solution: Tandem
@@ -70,7 +68,7 @@ Tandem aims to build these decisions as rules that efficiently assert ideas over
 
 My work at Tesla revolved around building servicing agents that need trust. This became building tools that execute work deterministically, rather than separate tools and hoping the agent follows procedures. This created a reliable system of productivity that helped with mismatched invoices, environment syncing, and customer support. This was even with Grok as the model driving the work (also in early 2026 btw lol).
 
-Many of these ideas come from @poteto's talk. I truly believe poteto is a leader in agentic development, and many of my ideas build from her rhetoric.
+Many of these ideas come from [@poteto's talk](https://www.youtube.com/watch?v=O_zcc6Xl12g). I truly believe poteto is a leader in agentic development, and many of my ideas build from her rhetoric.
 
 ## Rule Enforcement Requires Determinism
 
@@ -133,11 +131,19 @@ The order matters. Two workers can each pass a test in their own directory. By t
 
 A failing check leaves the ticket with its worker to fix. A pass lands one commit on the epic's branch, and Tandem writes the hash, the command and the result on the ticket. An agent's summary isn't evidence. That line is. I still decide when to merge or push.
 
+The agent that plans the work writes the `Check:` line when it writes the ticket, before any worker starts. The worker gets the ticket with the bar already set. Tandem runs the command itself with `sh` on the exact tree that would land and reads the exit code. The worker never gets to run it and tell me the result. If the worktree has no changes and the check fails on the branch as it is, Tandem refuses to complete the ticket and tells the worker the work wasn't done.
+
+If a commit skips a test, deletes a test file or changes a CI file, Tandem leaves a note on the landing. The note doesn't block it. On Cut Sheet, all eight tickets with an acceptance check pass their checks again on a clean checkout. Tandem still doesn't judge the check itself, so a weak check can pass wrong work. That's the same trade I make with decisions. Reading nine one-line checks before a run costs me a lot less than reading nine diffs after it.
+
 ### Isn't this just lint rules?
 
-Pretty much, but the runtime builds on top of these rules to work natively with agent swarms and worktrees. Lint rules are also relatively complex to set up to enforce automatically among a codebase, and with swarms of agents. Also, lint rules usually exist with a repo, and agents can just overwrite lint rules to make their code pass.
+The matching part is the same idea as a lint rule. A script looks for patterns in the lines a commit adds. Three things are different.
 
-You can build your own set of rules of enforcement for sure, but you can also build your own of anything right now too. I want Tandem to be the easiest way to turn agents' work into something you can truly trust.
+- Lint config lives in the repo. An agent can edit it or add a disable comment in the same commit that breaks the rule. My Tandem rules live outside the repo, so the commit being checked can't edit its own rule.
+- A linter checks one working copy when someone runs it. Tandem runs my rules itself at landing, on the candidate commit that combines the worker's change with everything already on the epic's branch. Every worker's commit goes through the same rules, across worktrees.
+- A linter passes or fails on the rules someone wrote. Tandem also has `ask`. Even if I haven't written a rule, the three detectors can hold a ticket to ask me about a new dependency, a first datastore or a new secret. My answer becomes a rule.
+
+You can build this yourself. I want Tandem to be the easiest way to turn agents' work into something you can truly trust.
 
 ## To Trust a Runtime
 
@@ -171,11 +177,17 @@ The first test was an app called Cut Sheet: open an MP4, step to exact frames, p
 
 <Diagram src="/blog/when-a-coding-agent-says-its-done/figures/fig-5.html" title="The Cut Sheet run" caption="All nine tickets landed within 19 minutes of the start." />
 
+In Tandem's own repo, `pane-words` is an `ask` rule scoped to the source folder for the pane, Tandem's terminal UI. It reads, "Pane text names the thing. Ask before a line adds you, your, what, where or why." On December 7, a worker on `TDM-117` added "dashed is what its ticket has and the app chart does not" to the pane, and the ticket waited for my answer because the rule matched `what`. The day before, the same rule held `TDM-61` on two lines no user would read, a variable named `what` and a code comment containing `where`. While `TDM-61` waited, `TDM-81` kept working.
+
+On November 21, I replayed the three built-in detectors over 634 commits, 340 from Tandem's repo and 294 from a second repo. They asked on 23 commits, about one in 28. I haven't measured that again since.
+
 ## Tandem at Northstar
 
 I heavily use Tandem in my agent development, especially at Northstar. I work on remote robot teleoperation, ARC console, Post-Training, and ARC's underlying Infrastructure. Over eleven weeks the main board grew to 46 epics and 407 tickets. Of those tickets, 303 are done.
 
 <Diagram src="/blog/when-a-coding-agent-says-its-done/figures/fig-6.html" title="Tickets done per week at Northstar" caption="303 tickets done over eleven weeks on the Northstar board." />
+
+I haven't written rules for the Northstar repos yet, so no rule has stopped or held a commit there. The rule catches so far are in Tandem's own repo. On one `tdm keep` run at Northstar, all three tickets landed in seventeen minutes. Between them the checks ran 200 console tests, a typecheck and 9 cloud tests, and all passed before the commits landed. On another ticket, a worker kept going after it lost its claim, and Tandem refused its next write to the ticket because another worker held the claim.
 
 ## Tandem's History
 
