@@ -1,0 +1,156 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tickets done per week at Northstar</title><style>
+.iso{
+  --anatomy-page:#0b0b0b;--anatomy-card:#131313;--anatomy-text:#a3a3a3;--anatomy-strong:#e6e6e6;--anatomy-muted:#6e6e6e;
+  --anatomy-paper:#131313;--anatomy-face:#1b1b1b;--anatomy-top:#1c1c1c;
+  --anatomy-shade-0:#0f0f0f;--anatomy-shade-1:#121212;--anatomy-shade-2:#151515;--anatomy-shade-3:#181818;
+  --anatomy-lit-top:#262626;--anatomy-lit-shade:#1d1d1d;
+  --anatomy-hi:#d4d4d4;--anatomy-mid:#6a6a6a;--anatomy-lo:#3e3e3e;--anatomy-faint:#2a2a2a;--anatomy-lit:#ffffff;
+  --anatomy-halo:#050505;--anatomy-halo-opacity:.9;--anatomy-dot:#e6e6e6;
+  --anatomy-red:#ff6b6b;--anatomy-green:#6be0a0;--anatomy-blue:#6b9bff;
+  --anatomy-weight:.6px;--anatomy-ease:cubic-bezier(.32,.72,0,1);
+  --anatomy-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff0a,inset 0 0 0 1px #ffffff06,0 0 0 1px #00000026,0 1px 1px -.5px #00000014,0 3px 3px -1.5px #00000014,0 6px 6px -3px #00000014,0 12px 12px -6px #00000014;
+}
+.iso[data-theme="light"]{
+  --anatomy-page:#f2f2ef;--anatomy-card:#fbfbfa;--anatomy-text:#57575a;--anatomy-strong:#18181a;--anatomy-muted:#8c8c90;
+  --anatomy-paper:#fbfbfa;--anatomy-face:#ffffff;--anatomy-top:#ffffff;
+  --anatomy-shade-0:#dcdcd9;--anatomy-shade-1:#e5e5e2;--anatomy-shade-2:#ededea;--anatomy-shade-3:#f4f4f1;
+  --anatomy-lit-top:#ffffff;--anatomy-lit-shade:#eeeeeb;
+  --anatomy-hi:#26262a;--anatomy-mid:#8a8a8f;--anatomy-lo:#b4b4b8;--anatomy-faint:#d4d4d6;--anatomy-lit:#000000;
+  --anatomy-halo:#8a8a80;--anatomy-halo-opacity:.32;--anatomy-dot:#3a3a3e;
+  --anatomy-red:#e5484d;--anatomy-green:#30a46c;--anatomy-blue:#3e63dd;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff,0 0 0 1px #0000000f,0 1px 1px -.5px #0000000a,0 3px 3px -1.5px #0000000a,0 6px 6px -3px #0000000a,0 12px 12px -6px #0000000a;
+}
+.iso-svg{display:block;width:100%;height:auto;overflow:visible}
+.iso-svg path,.iso-svg circle{vector-effect:non-scaling-stroke}
+.iso-fill{fill:var(--anatomy-paper);stroke:none}
+.iso-solid[data-lit]>.iso-fill{fill:var(--anatomy-face)}
+.iso-shade,.iso-top{stroke:none}
+.iso-shade[data-shade="0"]{fill:var(--anatomy-shade-0)}
+.iso-shade[data-shade="1"]{fill:var(--anatomy-shade-1)}
+.iso-shade[data-shade="2"]{fill:var(--anatomy-shade-2)}
+.iso-shade[data-shade="3"]{fill:var(--anatomy-shade-3)}
+.iso-top{fill:var(--anatomy-top)}
+.iso-solid[data-lit]>.iso-top{fill:var(--anatomy-lit-top)}
+.iso-solid[data-lit]>.iso-shade{fill:var(--anatomy-lit-shade)}
+.iso-solid[data-seamless]>.iso-shade,.iso-solid[data-seamless]>.iso-top{stroke-width:.4;stroke-linejoin:round}
+.iso-solid[data-seamless]>.iso-shade[data-shade="0"]{stroke:var(--anatomy-shade-0)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="1"]{stroke:var(--anatomy-shade-1)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="2"]{stroke:var(--anatomy-shade-2)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="3"]{stroke:var(--anatomy-shade-3)}
+.iso-solid[data-seamless]>.iso-top{stroke:var(--anatomy-top)}
+.iso-solid[data-seamless][data-lit]>.iso-top{stroke:var(--anatomy-lit-top)}
+.iso-solid[data-seamless][data-lit]>.iso-shade{stroke:var(--anatomy-lit-shade)}
+.iso-solid[data-lit]>.iso-edge{stroke:var(--anatomy-lit)}
+.iso-halo{fill:var(--anatomy-halo);stroke:none;filter:blur(9px);opacity:var(--anatomy-halo-opacity);transform:translateY(3px)}
+.iso-line{fill:none;stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight);stroke-linecap:round;stroke-linejoin:round}
+.iso-line[data-tone="hi"]{stroke:var(--anatomy-hi)}
+.iso-line[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.iso-line[data-tone="lo"]{stroke:var(--anatomy-lo)}
+.iso-line[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.iso-line[data-tone="lit"]{stroke:var(--anatomy-lit)}
+.iso-line[data-tone="red"]{stroke:var(--anatomy-red)}
+.iso-line[data-tone="green"]{stroke:var(--anatomy-green)}
+.iso-line[data-tone="blue"]{stroke:var(--anatomy-blue)}
+.iso-line[data-dotted]{stroke-dasharray:.01 3.5;stroke-width:1}
+.iso-line[data-dashed]{stroke-dasharray:3 3}
+.iso-line[data-flow]{stroke-dasharray:2 6}
+.iso-wire-end{fill:var(--anatomy-paper);stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight)}
+.iso-wire[data-tone="hi"] .iso-wire-end{stroke:var(--anatomy-hi)}
+.iso-wire[data-tone="mid"] .iso-wire-end{stroke:var(--anatomy-mid)}
+.iso-wire[data-tone="faint"] .iso-wire-end{stroke:var(--anatomy-faint)}
+.iso-wire[data-tone="lit"] .iso-wire-end{stroke:var(--anatomy-lit)}
+.iso-dots circle{fill:var(--anatomy-dot);stroke:none;opacity:.32}
+.iso-dots[data-tone="hi"] circle{opacity:.85}
+.iso-dots[data-tone="mid"] circle{opacity:.45}
+.iso-dots[data-tone="lo"] circle{opacity:.22}
+.iso-dots[data-tone="faint"] circle{opacity:.12}
+.iso-face-text{fill:var(--anatomy-mid);font-family:var(--anatomy-mono);letter-spacing:.04em}
+.iso-face-text[data-tone="hi"]{fill:var(--anatomy-hi)}
+.iso-face-text[data-tone="lo"]{fill:var(--anatomy-lo)}
+.iso-face-text[data-tone="faint"]{fill:var(--anatomy-faint)}
+.tb-body{fill:var(--anatomy-shade-2);stroke:none}
+.tb-shine{fill:var(--anatomy-top);stroke:none}
+.tb-shade{fill:var(--anatomy-shade-0);stroke:none}
+.tb-ring{fill:none;stroke:var(--anatomy-lo);stroke-width:.45;stroke-linecap:butt;stroke-linejoin:round}
+.tb-ring[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.tb-ring[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.tb-ring[data-tone="hi"]{stroke:var(--anatomy-hi)}
+@keyframes iso-flow{to{stroke-dashoffset:-32}}
+@keyframes iso-pulse{0%,100%{opacity:.18}12%{opacity:1}40%{opacity:.18}}
+.iso-line[data-flow]{animation:iso-flow 1600ms linear infinite}
+.iso-dots circle[data-pulse]{animation:iso-pulse 1600ms steps(1,end) infinite;animation-delay:var(--pulse-at,0ms)}
+.iso-figure{margin:32px 0 36px}
+.iso-plate{position:relative;padding:52px 24px;border-radius:0;background:var(--anatomy-card);box-shadow:0 0 0 1px var(--anatomy-mid);--anatomy-paper:var(--anatomy-card)}
+.iso-plate-corners{position:absolute;inset:18px 20px;pointer-events:none}
+.iso-plate-corner{position:absolute;color:var(--anatomy-muted);font-family:var(--anatomy-mono);font-size:10.5px;line-height:1;letter-spacing:.04em;white-space:nowrap}
+.iso-plate-corner[data-corner="fig"]{top:0;left:0;color:var(--anatomy-text)}
+.iso-plate-corner[data-corner="title"]{top:0;right:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="hint"]{bottom:0;left:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="readout"]{right:0;bottom:0;color:var(--anatomy-text);font-variant-numeric:tabular-nums}
+.iso-plate .iso-svg{margin:0 auto}
+.iso-legend{display:grid;gap:8px;margin-top:12px;color:var(--anatomy-muted);font-size:13px;line-height:1.55}
+.iso-keys{display:flex;flex-wrap:wrap;gap:6px 18px}
+.iso-key{display:inline-flex;align-items:center;gap:7px}
+.iso-swatch{width:16px;height:10px;flex:none;overflow:visible}
+.iso-swatch path{fill:none;stroke:var(--anatomy-hi);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.iso-swatch[data-mark="raised"] path,.iso-swatch[data-mark="flat"] path{stroke:var(--anatomy-mid)}
+.iso-swatch[data-mark="lit"] path{stroke:var(--anatomy-lit)}
+.iso-swatch[data-mark="dim"] path{stroke:var(--anatomy-lo)}
+.iso-swatch[data-mark="dotted"] path{stroke-dasharray:.01 3;stroke-width:1.4}
+.iso-swatch[data-mark="dashed"] path{stroke-dasharray:3 2.5}
+.iso-swatch[data-mark="red"] path{stroke:var(--anatomy-red)}
+.iso-swatch[data-mark="green"] path{stroke:var(--anatomy-green)}
+.iso-swatch[data-mark="blue"] path{stroke:var(--anatomy-blue)}
+.iso-swatch-crease{stroke:var(--anatomy-lo)!important}
+@media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
+@media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body[data-theme="light"]{color-scheme:light}
+body{margin:0;background:var(--anatomy-page);color:var(--anatomy-text);font:14px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.iso-page{width:min(650px,100% - 32px);margin:64px auto 96px}
+</style><style>html,body{background:transparent}.iso-page{width:auto;margin:0}.iso-figure{margin:1px 1px 2px}</style></head><body class="iso" data-theme="dark"><main class="iso-page"><style>
+.cx{position:relative;--cx-ink:#ededed;--cx-hi:#d4d4d4;--cx-text:#a3a3a3;--cx-muted:#6e6e6e;--cx-hair:#333;--cx-card:#131313;--cx-accent:#a3cbff;--cx-accent-hi:#d6e7ff}
+.cx-svg{display:block;width:100%;height:auto;overflow:visible;font-family:Montserrat,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.cx-total{fill:var(--cx-ink);font-size:32px}
+.cx-total-sub{fill:var(--cx-text);font-size:14px}
+.cx-axis{stroke:var(--cx-hair);stroke-width:1;vector-effect:non-scaling-stroke}
+.cx-bar{fill:var(--cx-accent);transition:fill .2s}
+.cx-hit{fill:transparent}
+.cx-value{fill:var(--cx-hi);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:15px;font-variant-numeric:tabular-nums;transition:fill .2s}
+.cx-week{fill:var(--cx-text);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;font-variant-numeric:tabular-nums}
+.cx-date{fill:var(--cx-muted);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px}
+.cx-mark{cursor:default;outline:none}
+.cx-mark.is-on .cx-bar{fill:var(--cx-accent-hi)}
+.cx-mark.is-on .cx-value,.cx-mark.is-on .cx-week{fill:var(--cx-ink)}
+.cx-tip{position:absolute;left:0;top:0;z-index:2;pointer-events:none;padding:6px 9px;border-radius:6px;background:#1b1b1b;box-shadow:0 0 0 1px var(--cx-hair),0 6px 16px -6px #000;white-space:nowrap;font:12px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--cx-text)}
+.cx-tip[hidden]{display:none}
+.cx-tip b{display:block;color:var(--cx-ink);font:500 13px/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.cx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style><figure class="iso-figure"><div class="iso-plate"><div class="iso-plate-corners" aria-hidden="true"><span class="iso-plate-corner" data-corner="fig">Fig 6</span><span class="iso-plate-corner" data-corner="title">Tickets done per week</span><span class="iso-plate-corner" data-corner="readout" data-readout>ISO weeks of 2026</span></div><div class="cx"><svg class="cx-svg" viewBox="0 0 480 302" role="group" aria-label="Tickets done per week at Northstar, ISO weeks W39 to W49 of 2026: 303 in total"><text class="cx-total" x="468" y="40" text-anchor="end">303</text><text class="cx-total-sub" x="468" y="62" text-anchor="end">tickets done, W39 to W49</text><line class="cx-axis" x1="12" y1="250" x2="468" y2="250"/><g class="cx-mark" tabindex="0" role="img" aria-label="W39 of 2026, week of Sep 21: 8 tickets done" data-a="8 tickets done" data-b="W39 of 2026, week of Sep 21"><rect class="cx-hit" x="12" y="40" width="41.5" height="256"/><path class="cx-bar" d="M23.7 250V238.3Q23.7 234.3 27.7 234.3H37.7Q41.7 234.3 41.7 238.3V250Z"/><text class="cx-value" data-anchor x="32.7" y="226.3" text-anchor="middle">8</text><text class="cx-week" x="32.7" y="273" text-anchor="middle">W39</text><text class="cx-date" x="32.7" y="292" text-anchor="middle">Sep 21</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="W40 of 2026: 92 tickets done" data-a="92 tickets done" data-b="W40 of 2026"><rect class="cx-hit" x="53.5" y="40" width="41.5" height="256"/><path class="cx-bar" d="M65.2 250V74Q65.2 70 69.2 70H79.2Q83.2 70 83.2 74V250Z"/><text class="cx-value" data-anchor x="74.2" y="62" text-anchor="middle">92</text><text class="cx-week" x="74.2" y="273" text-anchor="middle">W40</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="W41 of 2026: 25 tickets done" data-a="25 tickets done" data-b="W41 of 2026"><rect class="cx-hit" x="94.9" y="40" width="41.5" height="256"/><path class="cx-bar" d="M106.6 250V205.1Q106.6 201.1 110.6 201.1H120.6Q124.6 201.1 124.6 205.1V250Z"/><text class="cx-value" data-anchor x="115.6" y="193.1" text-anchor="middle">25</text><text class="cx-week" x="115.6" y="273" text-anchor="middle">W41</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="W42 of 2026: 29 tickets done" data-a="29 tickets done" data-b="W42 of 2026"><rect class="cx-hit" x="136.4" y="40" width="41.5" height="256"/><path class="cx-bar" d="M148.1 250V197.3Q148.1 193.3 152.1 193.3H162.1Q166.1 193.3 166.1 197.3V250Z"/><text class="cx-value" data-anchor x="157.1" y="185.3" text-anchor="middle">29</text><text class="cx-week" x="157.1" y="273" text-anchor="middle">W42</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="W43 of 2026: 4 tickets done" data-a="4 tickets done" data-b="W43 of 2026"><rect class="cx-hit" x="177.8" y="40" width="41.5" height="256"/><path class="cx-bar" d="M189.5 250V246.2Q189.5 242.2 193.5 242.2H203.5Q207.5 242.2 207.5 246.2V250Z"/><text class="cx-value" data-anchor x="198.5" y="234.2" text-anchor="middle">4</text><text class="cx-week" x="198.5" y="273" text-anchor="middle">W43</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="W44 of 2026: 41 tickets done" data-a="41 tickets done" data-b="W44 of 2026"><rect class="cx-hit" x="219.3" y="40" width="41.5" height="256"/><path class="cx-bar" d="M231 250V173.8Q231 169.8 235 169.8H245Q249 169.8 249 173.8V250Z"/><text class="cx-value" data-anchor x="240" y="161.8" text-anchor="middle">41</text><text class="cx-week" x="240" y="273" text-anchor="middle">W44</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="W45 of 2026: 20 tickets done" data-a="20 tickets done" data-b="W45 of 2026"><rect class="cx-hit" x="260.7" y="40" width="41.5" height="256"/><path class="cx-bar" d="M272.5 250V214.9Q272.5 210.9 276.5 210.9H286.5Q290.5 210.9 290.5 214.9V250Z"/><text class="cx-value" data-anchor x="281.5" y="202.9" text-anchor="middle">20</text><text class="cx-week" x="281.5" y="273" text-anchor="middle">W45</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="W46 of 2026: 44 tickets done" data-a="44 tickets done" data-b="W46 of 2026"><rect class="cx-hit" x="302.2" y="40" width="41.5" height="256"/><path class="cx-bar" d="M313.9 250V167.9Q313.9 163.9 317.9 163.9H327.9Q331.9 163.9 331.9 167.9V250Z"/><text class="cx-value" data-anchor x="322.9" y="155.9" text-anchor="middle">44</text><text class="cx-week" x="322.9" y="273" text-anchor="middle">W46</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="W47 of 2026: 16 tickets done" data-a="16 tickets done" data-b="W47 of 2026"><rect class="cx-hit" x="343.6" y="40" width="41.5" height="256"/><path class="cx-bar" d="M355.4 250V222.7Q355.4 218.7 359.4 218.7H369.4Q373.4 218.7 373.4 222.7V250Z"/><text class="cx-value" data-anchor x="364.4" y="210.7" text-anchor="middle">16</text><text class="cx-week" x="364.4" y="273" text-anchor="middle">W47</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="W48 of 2026: 0 tickets done" data-a="0 tickets done" data-b="W48 of 2026"><rect class="cx-hit" x="385.1" y="40" width="41.5" height="256"/><text class="cx-value" data-anchor x="405.8" y="242" text-anchor="middle">0</text><text class="cx-week" x="405.8" y="273" text-anchor="middle">W48</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="W49 of 2026, week of Nov 30: 24 tickets done" data-a="24 tickets done" data-b="W49 of 2026, week of Nov 30"><rect class="cx-hit" x="426.5" y="40" width="41.5" height="256"/><path class="cx-bar" d="M438.3 250V207Q438.3 203 442.3 203H452.3Q456.3 203 456.3 207V250Z"/><text class="cx-value" data-anchor x="447.3" y="195" text-anchor="middle">24</text><text class="cx-week" x="447.3" y="273" text-anchor="middle">W49</text><text class="cx-date" x="447.3" y="292" text-anchor="middle">Nov 30</text></g></svg><div class="cx-tip" hidden><b></b><span></span></div><table class="cx-sr"><caption>Tickets done per week at Northstar, ISO weeks W39 to W49 of 2026: 303 in total</caption><thead><tr><th>Week</th><th>Tickets done</th></tr></thead><tbody><tr><td>W39 (from Sep 21)</td><td>8</td></tr><tr><td>W40</td><td>92</td></tr><tr><td>W41</td><td>25</td></tr><tr><td>W42</td><td>29</td></tr><tr><td>W43</td><td>4</td></tr><tr><td>W44</td><td>41</td></tr><tr><td>W45</td><td>20</td></tr><tr><td>W46</td><td>44</td></tr><tr><td>W47</td><td>16</td></tr><tr><td>W48</td><td>0</td></tr><tr><td>W49 (from Nov 30)</td><td>24</td></tr><tr><td>Total</td><td>303</td></tr></tbody></table></div></div></figure></main><script type="module">
+const root = document.querySelector(".cx");
+const tip = root.querySelector(".cx-tip");
+const marks = [...root.querySelectorAll(".cx-mark")];
+function show(el) {
+  tip.querySelector("b").textContent = el.dataset.a;
+  tip.querySelector("span").textContent = el.dataset.b;
+  tip.hidden = false;
+  for (const m of marks) m.classList.toggle("is-on", m === el);
+  const box = root.getBoundingClientRect();
+  const at = (el.querySelector("[data-anchor]") || el).getBoundingClientRect();
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  const x = Math.max(0, Math.min(box.width - w, at.left + at.width / 2 - box.left - w / 2));
+  let y = at.top - box.top - h - 8;
+  if (y < 0) y = at.bottom - box.top + 8;
+  tip.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
+}
+function hide() { tip.hidden = true; for (const m of marks) m.classList.remove("is-on"); }
+for (const m of marks) {
+  m.addEventListener("pointerenter", () => show(m));
+  m.addEventListener("pointerleave", hide);
+  m.addEventListener("focus", () => show(m));
+  m.addEventListener("blur", hide);
+}
+</script></body></html>

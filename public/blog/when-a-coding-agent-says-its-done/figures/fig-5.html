@@ -1,0 +1,155 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Cut Sheet run</title><style>
+.iso{
+  --anatomy-page:#0b0b0b;--anatomy-card:#131313;--anatomy-text:#a3a3a3;--anatomy-strong:#e6e6e6;--anatomy-muted:#6e6e6e;
+  --anatomy-paper:#131313;--anatomy-face:#1b1b1b;--anatomy-top:#1c1c1c;
+  --anatomy-shade-0:#0f0f0f;--anatomy-shade-1:#121212;--anatomy-shade-2:#151515;--anatomy-shade-3:#181818;
+  --anatomy-lit-top:#262626;--anatomy-lit-shade:#1d1d1d;
+  --anatomy-hi:#d4d4d4;--anatomy-mid:#6a6a6a;--anatomy-lo:#3e3e3e;--anatomy-faint:#2a2a2a;--anatomy-lit:#ffffff;
+  --anatomy-halo:#050505;--anatomy-halo-opacity:.9;--anatomy-dot:#e6e6e6;
+  --anatomy-red:#ff6b6b;--anatomy-green:#6be0a0;--anatomy-blue:#6b9bff;
+  --anatomy-weight:.6px;--anatomy-ease:cubic-bezier(.32,.72,0,1);
+  --anatomy-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff0a,inset 0 0 0 1px #ffffff06,0 0 0 1px #00000026,0 1px 1px -.5px #00000014,0 3px 3px -1.5px #00000014,0 6px 6px -3px #00000014,0 12px 12px -6px #00000014;
+}
+.iso[data-theme="light"]{
+  --anatomy-page:#f2f2ef;--anatomy-card:#fbfbfa;--anatomy-text:#57575a;--anatomy-strong:#18181a;--anatomy-muted:#8c8c90;
+  --anatomy-paper:#fbfbfa;--anatomy-face:#ffffff;--anatomy-top:#ffffff;
+  --anatomy-shade-0:#dcdcd9;--anatomy-shade-1:#e5e5e2;--anatomy-shade-2:#ededea;--anatomy-shade-3:#f4f4f1;
+  --anatomy-lit-top:#ffffff;--anatomy-lit-shade:#eeeeeb;
+  --anatomy-hi:#26262a;--anatomy-mid:#8a8a8f;--anatomy-lo:#b4b4b8;--anatomy-faint:#d4d4d6;--anatomy-lit:#000000;
+  --anatomy-halo:#8a8a80;--anatomy-halo-opacity:.32;--anatomy-dot:#3a3a3e;
+  --anatomy-red:#e5484d;--anatomy-green:#30a46c;--anatomy-blue:#3e63dd;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff,0 0 0 1px #0000000f,0 1px 1px -.5px #0000000a,0 3px 3px -1.5px #0000000a,0 6px 6px -3px #0000000a,0 12px 12px -6px #0000000a;
+}
+.iso-svg{display:block;width:100%;height:auto;overflow:visible}
+.iso-svg path,.iso-svg circle{vector-effect:non-scaling-stroke}
+.iso-fill{fill:var(--anatomy-paper);stroke:none}
+.iso-solid[data-lit]>.iso-fill{fill:var(--anatomy-face)}
+.iso-shade,.iso-top{stroke:none}
+.iso-shade[data-shade="0"]{fill:var(--anatomy-shade-0)}
+.iso-shade[data-shade="1"]{fill:var(--anatomy-shade-1)}
+.iso-shade[data-shade="2"]{fill:var(--anatomy-shade-2)}
+.iso-shade[data-shade="3"]{fill:var(--anatomy-shade-3)}
+.iso-top{fill:var(--anatomy-top)}
+.iso-solid[data-lit]>.iso-top{fill:var(--anatomy-lit-top)}
+.iso-solid[data-lit]>.iso-shade{fill:var(--anatomy-lit-shade)}
+.iso-solid[data-seamless]>.iso-shade,.iso-solid[data-seamless]>.iso-top{stroke-width:.4;stroke-linejoin:round}
+.iso-solid[data-seamless]>.iso-shade[data-shade="0"]{stroke:var(--anatomy-shade-0)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="1"]{stroke:var(--anatomy-shade-1)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="2"]{stroke:var(--anatomy-shade-2)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="3"]{stroke:var(--anatomy-shade-3)}
+.iso-solid[data-seamless]>.iso-top{stroke:var(--anatomy-top)}
+.iso-solid[data-seamless][data-lit]>.iso-top{stroke:var(--anatomy-lit-top)}
+.iso-solid[data-seamless][data-lit]>.iso-shade{stroke:var(--anatomy-lit-shade)}
+.iso-solid[data-lit]>.iso-edge{stroke:var(--anatomy-lit)}
+.iso-halo{fill:var(--anatomy-halo);stroke:none;filter:blur(9px);opacity:var(--anatomy-halo-opacity);transform:translateY(3px)}
+.iso-line{fill:none;stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight);stroke-linecap:round;stroke-linejoin:round}
+.iso-line[data-tone="hi"]{stroke:var(--anatomy-hi)}
+.iso-line[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.iso-line[data-tone="lo"]{stroke:var(--anatomy-lo)}
+.iso-line[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.iso-line[data-tone="lit"]{stroke:var(--anatomy-lit)}
+.iso-line[data-tone="red"]{stroke:var(--anatomy-red)}
+.iso-line[data-tone="green"]{stroke:var(--anatomy-green)}
+.iso-line[data-tone="blue"]{stroke:var(--anatomy-blue)}
+.iso-line[data-dotted]{stroke-dasharray:.01 3.5;stroke-width:1}
+.iso-line[data-dashed]{stroke-dasharray:3 3}
+.iso-line[data-flow]{stroke-dasharray:2 6}
+.iso-wire-end{fill:var(--anatomy-paper);stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight)}
+.iso-wire[data-tone="hi"] .iso-wire-end{stroke:var(--anatomy-hi)}
+.iso-wire[data-tone="mid"] .iso-wire-end{stroke:var(--anatomy-mid)}
+.iso-wire[data-tone="faint"] .iso-wire-end{stroke:var(--anatomy-faint)}
+.iso-wire[data-tone="lit"] .iso-wire-end{stroke:var(--anatomy-lit)}
+.iso-dots circle{fill:var(--anatomy-dot);stroke:none;opacity:.32}
+.iso-dots[data-tone="hi"] circle{opacity:.85}
+.iso-dots[data-tone="mid"] circle{opacity:.45}
+.iso-dots[data-tone="lo"] circle{opacity:.22}
+.iso-dots[data-tone="faint"] circle{opacity:.12}
+.iso-face-text{fill:var(--anatomy-mid);font-family:var(--anatomy-mono);letter-spacing:.04em}
+.iso-face-text[data-tone="hi"]{fill:var(--anatomy-hi)}
+.iso-face-text[data-tone="lo"]{fill:var(--anatomy-lo)}
+.iso-face-text[data-tone="faint"]{fill:var(--anatomy-faint)}
+.tb-body{fill:var(--anatomy-shade-2);stroke:none}
+.tb-shine{fill:var(--anatomy-top);stroke:none}
+.tb-shade{fill:var(--anatomy-shade-0);stroke:none}
+.tb-ring{fill:none;stroke:var(--anatomy-lo);stroke-width:.45;stroke-linecap:butt;stroke-linejoin:round}
+.tb-ring[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.tb-ring[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.tb-ring[data-tone="hi"]{stroke:var(--anatomy-hi)}
+@keyframes iso-flow{to{stroke-dashoffset:-32}}
+@keyframes iso-pulse{0%,100%{opacity:.18}12%{opacity:1}40%{opacity:.18}}
+.iso-line[data-flow]{animation:iso-flow 1600ms linear infinite}
+.iso-dots circle[data-pulse]{animation:iso-pulse 1600ms steps(1,end) infinite;animation-delay:var(--pulse-at,0ms)}
+.iso-figure{margin:32px 0 36px}
+.iso-plate{position:relative;padding:52px 24px;border-radius:0;background:var(--anatomy-card);box-shadow:0 0 0 1px var(--anatomy-mid);--anatomy-paper:var(--anatomy-card)}
+.iso-plate-corners{position:absolute;inset:18px 20px;pointer-events:none}
+.iso-plate-corner{position:absolute;color:var(--anatomy-muted);font-family:var(--anatomy-mono);font-size:10.5px;line-height:1;letter-spacing:.04em;white-space:nowrap}
+.iso-plate-corner[data-corner="fig"]{top:0;left:0;color:var(--anatomy-text)}
+.iso-plate-corner[data-corner="title"]{top:0;right:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="hint"]{bottom:0;left:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="readout"]{right:0;bottom:0;color:var(--anatomy-text);font-variant-numeric:tabular-nums}
+.iso-plate .iso-svg{margin:0 auto}
+.iso-legend{display:grid;gap:8px;margin-top:12px;color:var(--anatomy-muted);font-size:13px;line-height:1.55}
+.iso-keys{display:flex;flex-wrap:wrap;gap:6px 18px}
+.iso-key{display:inline-flex;align-items:center;gap:7px}
+.iso-swatch{width:16px;height:10px;flex:none;overflow:visible}
+.iso-swatch path{fill:none;stroke:var(--anatomy-hi);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.iso-swatch[data-mark="raised"] path,.iso-swatch[data-mark="flat"] path{stroke:var(--anatomy-mid)}
+.iso-swatch[data-mark="lit"] path{stroke:var(--anatomy-lit)}
+.iso-swatch[data-mark="dim"] path{stroke:var(--anatomy-lo)}
+.iso-swatch[data-mark="dotted"] path{stroke-dasharray:.01 3;stroke-width:1.4}
+.iso-swatch[data-mark="dashed"] path{stroke-dasharray:3 2.5}
+.iso-swatch[data-mark="red"] path{stroke:var(--anatomy-red)}
+.iso-swatch[data-mark="green"] path{stroke:var(--anatomy-green)}
+.iso-swatch[data-mark="blue"] path{stroke:var(--anatomy-blue)}
+.iso-swatch-crease{stroke:var(--anatomy-lo)!important}
+@media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
+@media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body[data-theme="light"]{color-scheme:light}
+body{margin:0;background:var(--anatomy-page);color:var(--anatomy-text);font:14px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.iso-page{width:min(650px,100% - 32px);margin:64px auto 96px}
+</style><style>html,body{background:transparent}.iso-page{width:auto;margin:0}.iso-figure{margin:1px 1px 2px}</style></head><body class="iso" data-theme="dark"><main class="iso-page"><style>
+.cx{position:relative;--cx-ink:#ededed;--cx-text:#a3a3a3;--cx-muted:#6e6e6e;--cx-hair:#333;--cx-card:#131313;--cx-accent:#a3cbff;--cx-accent-hi:#d6e7ff}
+.cx-svg{display:block;width:100%;height:auto;overflow:visible;font-family:Montserrat,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.cx-head{fill:var(--cx-ink);font-size:17px}
+.cx-tick{fill:var(--cx-text);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;font-variant-numeric:tabular-nums}
+.cx-axis{stroke:var(--cx-hair);stroke-width:1;vector-effect:non-scaling-stroke}
+.cx-line{fill:none;stroke:var(--cx-accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.cx-dot{fill:var(--cx-accent);stroke:var(--cx-card);stroke-width:2;transition:fill .2s}
+.cx-hit{fill:transparent}
+.cx-name{fill:var(--cx-text);font-size:16px;transition:fill .2s}
+.cx-mark{cursor:default;outline:none}
+.cx-mark.is-on .cx-dot{fill:var(--cx-accent-hi)}
+.cx-mark.is-on .cx-name{fill:var(--cx-ink)}
+.cx-tip{position:absolute;left:0;top:0;z-index:2;pointer-events:none;padding:6px 9px;border-radius:6px;background:#1b1b1b;box-shadow:0 0 0 1px var(--cx-hair),0 6px 16px -6px #000;white-space:nowrap;font:12px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--cx-text)}
+.cx-tip[hidden]{display:none}
+.cx-tip b{display:block;color:var(--cx-ink);font:500 13px/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.cx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style><figure class="iso-figure"><div class="iso-plate"><div class="iso-plate-corners" aria-hidden="true"><span class="iso-plate-corner" data-corner="fig">Fig 5</span><span class="iso-plate-corner" data-corner="title">The Cut Sheet run</span><span class="iso-plate-corner" data-corner="readout" data-readout>Commit times, UTC</span></div><div class="cx"><svg class="cx-svg" viewBox="0 0 480 376" role="group" aria-label="The Cut Sheet run: 9 of 9 tickets landed between 07:32 and 07:51 UTC on 2026-12-07, in 19 minutes"><text class="cx-head" x="16" y="24">9 of 9 landed in 19 minutes</text><line class="cx-axis" x1="16" y1="340" x2="464" y2="340"/><line class="cx-axis" x1="16" y1="340" x2="16" y2="345"/><text class="cx-tick" x="16" y="364" text-anchor="start">07:32</text><line class="cx-axis" x1="83.2" y1="340" x2="83.2" y2="345"/><line class="cx-axis" x1="195.2" y1="340" x2="195.2" y2="345"/><text class="cx-tick" x="195.2" y="364" text-anchor="middle">07:40</text><line class="cx-axis" x1="307.2" y1="340" x2="307.2" y2="345"/><text class="cx-tick" x="307.2" y="364" text-anchor="middle">07:45</text><line class="cx-axis" x1="419.2" y1="340" x2="419.2" y2="345"/><text class="cx-tick" x="419.2" y="364" text-anchor="middle">07:50</text><path class="cx-line" d="M16 340 H41.8 V310 H93.7 V280 H130.6 V250 H174.7 V220 H176.9 V190 H209.4 V160 H312.4 V130 H370.3 V100 H448.3 V70"/><g class="cx-mark" tabindex="0" role="img" aria-label="README for the repo: landed 07:33:09 UTC, commit 6abe039" data-a="07:33:09 UTC" data-b="6abe039 · 1 of 9 landed"><circle class="cx-hit" cx="41.8" cy="310" r="12"/><circle class="cx-dot" data-anchor cx="41.8" cy="310" r="4.5"/><text class="cx-name" x="51.8" y="331">README for the repo</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="Server skeleton and opening an mp4: landed 07:35:28 UTC, commit d1882f6" data-a="07:35:28 UTC" data-b="d1882f6 · 2 of 9 landed"><circle class="cx-hit" cx="93.7" cy="280" r="12"/><circle class="cx-dot" data-anchor cx="93.7" cy="280" r="4.5"/><text class="cx-name" x="103.7" y="301">Server skeleton and opening an mp4</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="Pick list: append, move, remove: landed 07:37:07 UTC, commit 5bc1c01" data-a="07:37:07 UTC" data-b="5bc1c01 · 3 of 9 landed"><circle class="cx-hit" cx="130.6" cy="250" r="12"/><circle class="cx-dot" data-anchor cx="130.6" cy="250" r="4.5"/><text class="cx-name" x="140.6" y="271">Pick list: append, move, remove</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="Picks survive a restart: landed 07:39:05 UTC, commit 034b0cb" data-a="07:39:05 UTC" data-b="034b0cb · 4 of 9 landed"><circle class="cx-hit" cx="174.7" cy="220" r="12"/><circle class="cx-dot" data-anchor cx="174.7" cy="220" r="4.5"/><text class="cx-name" x="184.7" y="241">Picks survive a restart</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="Contact sheet layout: landed 07:39:11 UTC, commit 40d1cd3" data-a="07:39:11 UTC" data-b="40d1cd3 · 5 of 9 landed"><circle class="cx-hit" cx="176.9" cy="190" r="12"/><circle class="cx-dot" data-anchor cx="176.9" cy="190" r="4.5"/><text class="cx-name" x="186.9" y="211">Contact sheet layout</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="Exact frames as PNG: landed 07:40:38 UTC, commit c6f696f" data-a="07:40:38 UTC" data-b="c6f696f · 6 of 9 landed"><circle class="cx-hit" cx="209.4" cy="160" r="12"/><circle class="cx-dot" data-anchor cx="209.4" cy="160" r="4.5"/><text class="cx-name" x="219.4" y="181">Exact frames as PNG</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="Export the contact sheet PNG: landed 07:45:14 UTC, commit ce9b2e2" data-a="07:45:14 UTC" data-b="ce9b2e2 · 7 of 9 landed"><circle class="cx-hit" cx="312.4" cy="130" r="12"/><circle class="cx-dot" data-anchor cx="312.4" cy="130" r="4.5"/><text class="cx-name" x="302.4" y="121" text-anchor="end">Export the contact sheet PNG</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="The page: viewer, frame keys, picks: landed 07:47:49 UTC, commit 8672a0d" data-a="07:47:49 UTC" data-b="8672a0d · 8 of 9 landed"><circle class="cx-hit" cx="370.3" cy="100" r="12"/><circle class="cx-dot" data-anchor cx="370.3" cy="100" r="4.5"/><text class="cx-name" x="360.3" y="91" text-anchor="end">The page: viewer, frame keys, picks</text></g><g class="cx-mark" tabindex="0" role="img" aria-label="Export, reload and drag to reorder on the page: landed 07:51:18 UTC, commit ee105b1" data-a="07:51:18 UTC" data-b="ee105b1 · 9 of 9 landed"><circle class="cx-hit" cx="448.3" cy="70" r="12"/><circle class="cx-dot" data-anchor cx="448.3" cy="70" r="4.5"/><text class="cx-name" x="438.3" y="61" text-anchor="end">Export, reload and drag to reorder on the page</text></g></svg><div class="cx-tip" hidden><b></b><span></span></div><table class="cx-sr"><caption>The Cut Sheet run: 9 of 9 tickets landed between 07:32 and 07:51 UTC on 2026-12-07, in 19 minutes</caption><thead><tr><th>Landed (UTC)</th><th>Commit</th><th>Ticket</th></tr></thead><tbody><tr><td>07:33:09</td><td>6abe039</td><td>README for the repo</td></tr><tr><td>07:35:28</td><td>d1882f6</td><td>Server skeleton and opening an mp4</td></tr><tr><td>07:37:07</td><td>5bc1c01</td><td>Pick list: append, move, remove</td></tr><tr><td>07:39:05</td><td>034b0cb</td><td>Picks survive a restart</td></tr><tr><td>07:39:11</td><td>40d1cd3</td><td>Contact sheet layout</td></tr><tr><td>07:40:38</td><td>c6f696f</td><td>Exact frames as PNG</td></tr><tr><td>07:45:14</td><td>ce9b2e2</td><td>Export the contact sheet PNG</td></tr><tr><td>07:47:49</td><td>8672a0d</td><td>The page: viewer, frame keys, picks</td></tr><tr><td>07:51:18</td><td>ee105b1</td><td>Export, reload and drag to reorder on the page</td></tr></tbody></table></div></div></figure></main><script type="module">
+const root = document.querySelector(".cx");
+const tip = root.querySelector(".cx-tip");
+const marks = [...root.querySelectorAll(".cx-mark")];
+function show(el) {
+  tip.querySelector("b").textContent = el.dataset.a;
+  tip.querySelector("span").textContent = el.dataset.b;
+  tip.hidden = false;
+  for (const m of marks) m.classList.toggle("is-on", m === el);
+  const box = root.getBoundingClientRect();
+  const at = (el.querySelector("[data-anchor]") || el).getBoundingClientRect();
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  const x = Math.max(0, Math.min(box.width - w, at.left + at.width / 2 - box.left - w / 2));
+  let y = at.top - box.top - h - 10;
+  if (y < 0) y = at.bottom - box.top + 10;
+  tip.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
+}
+function hide() { tip.hidden = true; for (const m of marks) m.classList.remove("is-on"); }
+for (const m of marks) {
+  m.addEventListener("pointerenter", () => show(m));
+  m.addEventListener("pointerleave", hide);
+  m.addEventListener("focus", () => show(m));
+  m.addEventListener("blur", hide);
+}
+</script></body></html>

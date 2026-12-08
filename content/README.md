@@ -138,6 +138,13 @@ the anatomy skill) as wide as the text, with the same caption as a Figure.
 <Tweet id="2116727410972590380" caption="Where this started" />
 ```
 
+**`<TweetGrid>`**: several posts on X side by side, two columns (one on a
+phone). X cuts a long post short with its own "Show more" link.
+
+```mdx
+<TweetGrid ids={["2126750247309426780", "2015883857489522876"]} caption="Four reports" />
+```
+
 - `id`: the number at the end of the post's `x.com/<user>/status/<id>` link.
 
 ### Project-specific embeds

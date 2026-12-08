@@ -2,44 +2,81 @@
 title: "When a coding agent says it's done"
 date: 2026-12-07
 ---
-At CalHacks I asked my swarm of Claude agents to build a robot post-training factory on top of the Factory SDK for long-running agents. After essentially a full day, they reported the work finished. It looked good and matched what I expected, and I recorded a demo of the full pipeline: eval -> data -> finetune -> eval loop.
+At CalHacks, I asked my swarm of Claude agents to build a robot post-training factory on top of the Factory SDK for long-running agents. After essentially a full day, they reported the work finished. It looked good and matched my expectations, and I recorded a demo of the full pipeline: eval -> data -> fine-tune -> eval loop.
 
-Then it turned out the Claude agents didn't even use the Factory SDK! They called the Anthropic API directly and built the long-running agents that way, which disqualified me from the Factory SDK sponsor track.
+Then turns out, my Claude agents didn't even use the Factory SDK! They called the Anthropic API directly and built the long-running agents that way, which would have disqualified me from the Factory SDK sponsor track.
 
-So I had to quickly ship the changes to get my long-running agents onto the Factory SDK. By then it was already 4am, and it turned into an all-nighter. Luckily I still won in a different sponsor category, but it showed me how hard it is to trust agent-written code.
+So I had to quickly ship the changes to get my long-running agents onto the Factory SDK. By then, it was already 4am, and it turned into an all-nighter. Luckily, I still won in a different sponsor category. After this, I realized what is missing within agent swarms.
 
-The frustrating part is how little intelligence it takes to catch that mistake. I can look at an import and tell you it's the wrong SDK. The expensive part is having to look for it in everything my agents write, including the next session where I have to explain the same decision again.
+Trust.
 
-That's the problem I'm working on with [Tandem](https://github.com/jaximus808/tandem), which is open source. This post is the thinking behind it.
+## Cognitive Overload Orchestrating Agent Swarms
 
-## Nobody reads what ten agents write
+Agents, especially swarms, write code faster than anyone can reasonably assert. This often requires humans to instead assert output for correctness. However, this alone is flawed.
 
-Agents write code faster than I can read it. I can run ten of them at once. I can't read what ten of them write, and neither can anyone else.
+A developer, needing a change to go out, will often interpret results in an optimistic view and relax requirements. This includes ignoring edge cases, not reviewing implementation, and presenting results in misleading ways.
 
-So the reading doesn't happen, and a few things follow:
+Misleading presentation is especially problematic, where agents will report a task as done, but do a quick workaround that is not surfaced or glossed over. If you catch it, then you need to burn tokens roasting the agent and grilling it to make a fix properly, and it can still make the same mistake because of the justification it made for its previous work. And if you miss it, there goes prod. I am also confident I am not the only person facing this issue.
 
-- A workaround becomes the pattern, and the next agent copies it.
-- Written rules get skipped. Nothing fails when an agent ignores a line in `CLAUDE.md`.
-- The author grades its own work. It says it finished, and the SDK I asked for was never used.
-- More agents multiply all of it. Ten copies of a faulty loop are ten times the repairs.
+<TweetGrid ids={["2126750247309426780", "2015883857489522876", "2129245617096380814", "2106138620780261842"]} />
 
-The two usual fixes don't hold up. If I approve every plan and read every ticket, I'm the slowest part of the loop, and the ten agents are waiting on me. If I put a second agent on review, I get one more summary to trust, and its verdict doesn't block anything anyway.
+Current "solutions" involve adversarial agent review or prompting the agent with "review."
 
-## What I can still review
+This often introduces the following problems:
 
-Not the code. I think there are two things left.
+- A workaround that ships becomes the pattern that later agents follow.
+  - Comments especially can justify bad design patterns, meaning other agents ship the same patterns.
+- Agents can simply just ignore, or forget, rules in Markdown context files.
+- Agents grading their own work will lean towards reviewing as positive.
+- Having another, "fresh" context agent, review another agent's work will burn tokens with possibly still missing key details, leading to a poor review.
 
-The first is **decisions**. A decision is a change that is cheap to make and expensive to live with: a new dependency, a second database, a new outside service, a new secret. I can't review three thousand lines. I can answer "the agent wants a second database and you already have one" in two seconds. And most decisions leave a mark in the diff that a script can find without understanding the code.
+Agent swarms will only multiply these problems across an entire codebase.
 
-The second is **behavior**: how the thing will act, drawn as a small state machine I can read at a glance, before the work starts and after it lands. That part is still an experiment.
+An alternative is reviewing plans, but these plans are significantly worse. Also, no one actually does this lol, at least not the pure slop current agentic "planning" looks like. Plans still have the same problem of changes being enforced by an agent hopefully following a Markdown file.
 
-Tandem is built around those two. The rest of this post is mostly about the first.
+Then reading an agent-written plan optimized for agents is agonizing to read for a human. These plans still require cognitive effort to break down the plan into atomic changes and can often just be a pure overload of context. Often leading to the prompt:
 
-## A rule has a check, or it isn't a rule
+> f\*ck it, just ship it.
 
-A line in a markdown file is a request. The agent usually follows it, and nothing happens when it doesn't. That was my hackathon: the instruction to use the Factory SDK was written down, and it was ignored.
+Any software that has requirements creates complexity that can quickly overload context, as requirements often are in respect to multiple other requirements. This leads to exponential growth of complexity. LLMs simply just can't compress state as efficiently as a human yet, and any complex codebase with non-spoken or abstract rules is simply hard for an agent to write good changes that actually make progress.
 
-In Tandem a rule is a sentence, a verdict, and the patterns a script looks for in the lines a commit adds: a dependency, an import, a host, an environment variable, a changed path, or a regex. There are three verdicts:
+Yet, I'm still bullish on coding agent swarms, and maybe even software factories. But I believe we can be better.
+
+## Taste
+
+Taste is an oversaturated word to describe the ability for human judgement over AI agent execution. Despite it often just being spammed to pitch a moat to VCs, good engineers need to assert decisions based on complex business, technical, and future requirements.
+
+As mentioned before, these requirements often exceed agent context where agents are effective. Also, accurately writing out requirements is slow and often inaccurate, and having an agent write it out is using the same slop to produce more slop. Requirements also change as implementation follows, and require updating documentation precisely as if you spent the same effort with the initial design work.
+
+With agent development, you must assert requirements agents follow, and decisions must propagate among the entire codebase. Any stale patterns are treated at the same weight as something online, and leaving the agent to decide which to pick creates inconsistent implementations.
+
+## How can we be better?
+
+Fundamentally, engineering solutions boil down to decisions and behavior.
+
+**Decisions**: A decision is cheap to create and expensive to live with. A new dependency, a second database, a new outside service, a new secret. Reviewing a three-thousand-line PR to extract a multitude of agent decisions is impractical. However, checking one decision is cheap. And most decisions leave a mark in the diff that a script can find without understanding the code.
+
+**Behavior**: Implementation aims to create behavior, and this behavior can be described in state maps: how state of a feature moves through. Drawn as a small state machine, it becomes a significant compression of the decisions, implementation, and patterns.
+
+<Diagram src="/blog/when-a-coding-agent-says-its-done/figures/fig-3.html" title="A behaviour as a state machine" caption="Nine lines stood for a change of 7 tickets and 31 files." />
+
+Decisions can be made in atomic units prior to work and asserted over a significantly larger problem space, and can often build on top of each other quickly. A decision for handling transactions can be applied to multiple different databases and tables for an entire application. One rule about codebase design, and deciding what shared interfaces are allowed, can easily be enforced among a billion-line repo.
+
+### My solution: Tandem
+
+This led me to build Tandem: [https://tdmcli.dev/](https://tdmcli.dev/) - a rule-based agent swarm runtime.
+
+Tandem aims to build these decisions as rules that efficiently assert ideas over an entire codebase when building with swarms of agents. My hope is that this approach can build software that has trust asserted deterministically.
+
+My work at Tesla revolved around building servicing agents that need trust. This became building tools that execute work deterministically, rather than separate tools and hoping the agent follows procedures. This created a reliable system of productivity that helped with mismatched invoices, environment syncing, and customer support. This was even with Grok as the model driving the work (also in early 2026 btw lol).
+
+Many of these ideas come from @poteto's talk. I truly believe poteto is a leader in agentic development, and many of my ideas build from her rhetoric.
+
+## Rule Enforcement Requires Determinism
+
+In Tandem, a rule is its description, verdict, and the patterns a script lints in the lines a commit adds. This can include a dependency, an import, a host, an environment variable, a changed path, or a regex.
+
+There are three verdicts:
 
 | Verdict | When a commit matches |
 | --- | --- |
@@ -47,7 +84,9 @@ In Tandem a rule is a sentence, a verdict, and the patterns a script looks for i
 | `ask` | That one ticket waits for my answer. The others keep going. |
 | `allow` | Lets one named thing in, in one repo. |
 
-I tried the hackathon case in a throwaway repo. The rule was "Use the Factory SDK, not the Claude API." It had three things to look for in added code: the `@anthropic-ai/sdk` dependency, an import of that package, and the host `api.anthropic.com`. Any one was enough. This is the start of what the agent got back when it tried to land the same mistake:
+I tried the hackathon case in a throwaway repo. The rule was "Use the Factory SDK, not the Claude API." It had three things to look for in added code: the `@anthropic-ai/sdk` dependency, an import of that package, and the host `api.anthropic.com`.
+
+When the same worker tries to land the change that violates this rule, the agent gets back:
 
 ```text
 The owner's rules refuse this landing:
@@ -55,84 +94,104 @@ The owner's rules refuse this landing:
 Do what the rule says instead.
 ```
 
-The branch stayed put. Once the code used the Factory SDK already in the repo, the ticket landed.
+Then the agent acknowledges and implements the correct change on the same branch. Once the code uses the Factory SDK already in the repo, the ticket merges in.
 
-A few things about rules matter more than they look:
+<Diagram src="/blog/when-a-coding-agent-says-its-done/figures/fig-4.html" title="One commit, three matches" caption="One rule found the mistake in three places and refused the commit." />
 
-- **No model decides what lands.** It's pattern matching on added lines. With the same rules, the same commit gets the same answer every time, and the agent's account of its own work is never part of that answer.
-- **A rule has to prove itself before it's saved.** Its patterns have to catch an example line, and Tandem replays it over the repo's last 300 commits so I can see what it would have stopped.
+Some points about Tandem's rules:
+
+- **Commit landing is deterministic.** It's pattern matching on added lines. With the same rules, the same commit gets the same answer every time, and the agent's account of its own work is never part of that answer.
+- **A rule has to prove itself before it's saved.** Its patterns have to catch an example line, and Tandem replays it over the repo's last 300 commits so I can see the commits it would have stopped.
 - **Rules live outside the repo.** The commit being checked can't edit its own rule.
-- **I don't write the patterns.** I describe the rule in chat, the agent proposes it with the patterns and an example, and I save it from my terminal. An agent can propose a rule. It can't put one in force.
+- **Users don't have to write the patterns.** I describe the rule in chat, the agent proposes it with the patterns and an example, and I save it from my terminal. An agent can propose a rule. It can't put one in force.
 
-Rules cover what I already know. For what I don't, three built-in detectors ask without any rule: a dependency no manifest in the repo had, the first datastore or service of its kind, and a secret-shaped environment variable the repo never mentioned. That one ticket waits with a question. My answer becomes a rule, so the same question isn't asked twice.
+Rules cover the things I already know. For the rest, three built-in detectors ask with a rule being made:
 
-Last month I wrote about [where LLMs fit in robotics](/blog/llms-real-place-in-robotics): the model picks the goal, and a deterministic controller does the moving. I've ended up in the same place with coding agents. The model does the part that needs intelligence. The part that has to come out the same every time shouldn't be a model.
+1. a dependency no manifest in the repo had,
+2. the first datastore or service of its kind,
+3. and a secret-shaped environment variable the repo never mentioned.
 
-## Done is a check that passed
+These tickets wait with a question before shipping. The answer then becomes a rule, so that decision now asserts over the entire codebase.
 
-A rule says what a commit must not do. It doesn't say the work is finished. For that, a ticket carries its own check, an actual command, written before the work starts:
+## Deterministically Reviewing Work
+
+A rule lists what a commit must not do, but it doesn't say the work was completed. For that, a ticket carries its own check that is written before the code starts.
 
 ```text
 Check: `pnpm --filter mcp-gateway exec tsx --test test/vcs.test.ts`
 ```
 
-A worker claims a ticket and gets its own git worktree to edit and commit in. When it reports the ticket complete, Tandem combines its changes with whatever has already landed on the epic's branch and builds one candidate commit. It reads that diff against my rules, then runs the ticket's check on that combined tree.
+This is a requirement that this agent must reach, and the check validates that the agent actually built the change instead of "deciding" it completed its work. Then merging in follows these steps:
 
-<Diagram src="/blog/when-a-coding-agent-says-its-done/figures/fig-1.html" title="How a ticket lands" caption="The rules read the lines the commit adds. Then the ticket's own check runs on the tree that would land." />
+1. A subagent worker will report being finished, and Tandem will take the work in its respective worktree.
+2. It then combines that worker's changes with the current changes on the epic's branch and builds one candidate commit.
+3. Tandem then asserts my rules over that diff, then validates the change's completion by running the ticket's completion test.
+
+<Diagram src="/blog/when-a-coding-agent-says-its-done/figures/fig-1.html" title="A ticket landing" caption="The rules read the lines the commit adds. Then the ticket's own check runs on the tree that would land." />
 
 The order matters. Two workers can each pass a test in their own directory. By the time the second one finishes, the first one's code may be on the branch. So the check runs on the result of putting them together, and if the branch moves while it runs, Tandem builds and checks again.
 
 A failing check leaves the ticket with its worker to fix. A pass lands one commit on the epic's branch, and Tandem writes the hash, the command and the result on the ticket. An agent's summary isn't evidence. That line is. I still decide when to merge or push.
 
-## A runtime with no model in it
+### Isn't this just lint rules?
 
-The same idea carries past the commit. A fleet needs something that decides what starts, what each worker may use, and what happens when one dies. The usual answer is one more agent on top. I ran it that way for a while: one session had to stay alive all night, and a worker that died left its ticket stuck until something noticed.
+Pretty much, but the runtime builds on top of these rules to work natively with agent swarms and worktrees. Lint rules are also relatively complex to set up to enforce automatically among a codebase, and with swarms of agents. Also, lint rules usually exist with a repo, and agents can just overwrite lint rules to make their code pass.
 
-Starting a worker for every ready ticket doesn't take intelligence. So the process that keeps a run going, `tdm keep`, has no model in it. It follows rules:
+You can build your own set of rules of enforcement for sure, but you can also build your own of anything right now too. I want Tandem to be the easiest way to turn agents' work into something you can truly trust.
 
-- **What starts.** A worker for each ready ticket, at most three at a time by default, and only when the machine has room: enough free memory left after the new process, and load under a limit.
-- **What a worker may use.** A memory limit and a time limit, set by me. A worker that goes over is stopped and the reason is posted on its ticket.
-- **What happens when a worker dies.** A claim has to be renewed by progress. After about fifteen minutes of silence the ticket is started again with a new worker.
-- **Who can change any of this.** Me, from my terminal. There is no tool an agent can call to change a limit or save a rule.
+## To Trust a Runtime
+
+The beauty of this is that the entire process of validating and trust is done deterministically. No burning tokens to gamble that my agent actually reviewed work correctly.
+
+This same idea carries past just commits. Tandem acts as a fleet management system across multiple harnesses.
+
+A fleet needs something that decides which workers start, the limits on each one, and handling faults.
+
+The usual answer is one more agent on top. But a dead worker won't trigger an agent to review unless your harness has N monitors actively running, which probably isn't ideal.
+
+Instead, starting a worker for every ready ticket can be done completely deterministically, each with only the user with write access.
+
+- **Starts.** A worker for each ready ticket, at most three at a time by default, and only when the machine has room: enough free memory left after the new process, and load under a limit.
+- **Limits.** A memory limit and a time limit. A worker that goes over is stopped, and the reason is posted on its ticket.
+- **Deaths.** A claim has to be renewed by progress. After about fifteen minutes of silence, the ticket is started again with a new worker.
 
 <Diagram src="/blog/when-a-coding-agent-says-its-done/figures/fig-2.html" title="Keeping a run going" caption="The process that runs the fleet is a loop with no model in it." />
 
-Workers take tickets from one queue. A claim is a conditional update in SQLite, so two workers never hold the same ticket: the first one changes it from ready to executing, and the second gets the name of the worker who holds it and goes back for another. There's a test that races eight workers against one row and checks for one winner and seven losers who were told who won.
+### Atomic Claims
 
-That's what I mean by a rule-based runtime for a swarm. The models write the code. What starts, what it may use, what counts as done and what lands are each a rule that a script enforces, and none of them depends on an agent telling the truth.
+Workers take tickets from one queue. A claim is a conditional update in SQLite, so two workers never hold the same ticket: the first one changes it from ready to executing, and the second gets the name of the worker holding it and goes back for another. There's a test that races eight workers against one row and checks for one winner and seven losers that were each told the winner's name.
 
-## What it has done so far
+That is a rule-based runtime for a swarm. The models write the code. Starting a worker, its limits, the definition of done and landing are each a rule that a script enforces, and none of them depends on an agent telling the truth.
 
-The first real test was an app called Cut Sheet: open an mp4, step to exact frames, pick some, reorder them, export a sheet with timecodes. It was one epic of 9 tickets from an empty repo, 8 with an acceptance check and one for the README. `tdm keep` ran one Claude Code worker on Opus per ticket, at most three at once. All 9 landed on the first start, in 19 minutes, with no input from me. All 8 acceptance checks pass on a clean checkout. The repo is [jaximus808/cut-sheet](https://github.com/jaximus808/cut-sheet).
+## Results so far
+
+The first test was an app called Cut Sheet: open an MP4, step to exact frames, pick some, reorder them, export a sheet with timecodes. It was one epic of 9 tickets from an empty repo, 8 with an acceptance check and one for the README. `tdm keep` ran one Claude Code worker on Opus per ticket, at most three at once. All 9 landed on the first start, in 19 minutes, with no input from me. All 8 acceptance checks pass on a clean checkout. The repo is [jaximus808/cut-sheet](https://github.com/jaximus808/cut-sheet).
 
 <Video src="/blog/when-a-coding-agent-says-its-done/real-app.mp4" poster="/blog/when-a-coding-agent-says-its-done/real-app.jpg" caption="Cut Sheet, the app that run produced." loop />
 
-Building it turned up 15 rough edges in Tandem itself. A second run, on Tandem's own repo, fixed 13 of them: 12 tickets, about 75 minutes, same setup.
+<Diagram src="/blog/when-a-coding-agent-says-its-done/figures/fig-5.html" title="The Cut Sheet run" caption="All nine tickets landed within 19 minutes of the start." />
 
-Here is what those runs did not show. No rule refused a commit in either one, because nothing the workers wrote would have tripped one. The refusal earlier in this post is from the throwaway repo. The one hold in the second run was a false alarm: a detector read ordinary words after an `npm i -g` command as new packages. And I haven't seen a worker die or hit a limit in a real run, so stopping and restarting one is covered by tests and nothing more yet.
+## Tandem at Northstar
 
-## When Tandem itself got it wrong
+I heavily use Tandem in my agent development, especially at Northstar. I work on remote robot teleoperation, ARC console, Post-Training, and ARC's underlying Infrastructure. Over eleven weeks the main board grew to 46 epics and 407 tickets. Of those tickets, 303 are done.
 
-One of Tandem's own tickets, TDM-77, added the terminal controls for accepting a proposed rule. The board marked it done. Its commit was still sitting on the worker's branch.
+<Diagram src="/blog/when-a-coding-agent-says-its-done/figures/fig-6.html" title="Tickets done per week at Northstar" caption="303 tickets done over eleven weeks on the Northstar board." />
 
-Several claims had come in almost together, and one of them lost a race for git's config lock while recording where its ticket should land. Tandem made the worktree anyway. At completion it couldn't find the record, took the path for tickets with no worktree, and told the board the work was finished.
+## Tandem's History
 
-So the tool built to catch an agent saying "done" when it wasn't said "done" when it wasn't. The fix retries the write, and a ticket whose branch still has commits waiting to land now stays open. The regression test clears the record after committing in a worktree and checks where the commit actually ends up. I like that test because it would still catch the bug if the worker gave a perfect account of everything it did.
+The first version of Tandem was a shared canvas artifact where Claude and I planned things together, with maps, itineraries, sheets and charts. By July, Anthropic shipped artifacts and killed the project.
 
-## What it can't do
+But what I found interesting through the canvas was a task, and whether two sessions could ask for the same one and get an answer they could act on. In September, I cut the maps, itineraries, sheets and charts and moved it onto my own machine. Today it's a Go binary and a SQLite file under `~/.tandem`.
 
-A check that is trusted more than it deserves is worse than none, so:
+As mentioned before, these ideas aren't new either. Lauren Tan's talk [All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g) argues that every correction to an agent should become a deterministic check, and [pstack](https://github.com/cursor/plugins/tree/main/pstack) packages that way of working for Cursor. Tandem is my attempt to make it hold for any agent and any codebase.
 
-- A resource created from a command line leaves no diff. A cloud database made with a CLI is invisible to all of this.
-- Nothing judges the check. A weak check written by the same fleet that does the work can pass wrong work.
-- A bad choice that leaves no pattern is invisible to a script: the wrong algorithm, a design that works and ages badly.
-- I replayed the three detectors over 634 commits from Tandem and a second repo, anybench. They asked a question on 23, about one in 28. That tells me how often I'd be interrupted. I haven't measured how often they miss.
+## Next steps
 
-## Where it came from
+**Lean verification.** A ticket check can run any command and read its exit code. I'd like an agent to prove in Lean that its code meets the spec. Tandem could run the proof checker before the commit lands. A test checks the cases I wrote down. A proof covers every input the spec names. I haven't built this yet. I still need a spec worth proving and a way to tie the Lean model to the code that actually runs.
 
-Tandem didn't start here. The first version was a shared canvas where Claude and I planned things together, with maps, itineraries, sheets and charts. By July the interesting thing on the canvas was a task, and whether two sessions could ask for the same one and get an answer they could act on. In September I cut the maps, itineraries, sheets and charts and moved it onto my own machine. Today it's a Go binary and a SQLite file under `~/.tandem`.
+**Cross-device orchestration.** Today the board lives on one machine, with one Go binary and one SQLite file. The server already speaks HTTP and WebSocket. Claiming a ticket takes one conditional update. I'd like workers on several machines to claim tickets from the same board. The worktrees and the commits would stay on the machine that holds the repo.
 
-The ideas aren't new either. Lauren Tan's talk [All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g) argues that every correction to an agent should become a deterministic check, and [pstack](https://github.com/cursor/plugins/tree/main/pstack) packages that way of working for Cursor. Tandem is my attempt to make it hold for any agent and any codebase.
+**Harness.** Today the keeper starts workers in Claude Code or Codex. I can also define a harness of my own. The keeper limits each worker's memory and time. Sandboxing and spend limits depend on the harness running the worker. I'd like Tandem to run the agent loop itself. Then a script could enforce the sandbox, the commands each worker can run, and the amount it can spend.
 
 ## Try it
 
@@ -140,6 +199,6 @@ The ideas aren't new either. Lauren Tan's talk [All Code Is Slop (Except Mine)](
 npx -y tdmcli setup
 ```
 
-It's MIT licensed, it runs on one machine, and there are no accounts. It works with Claude Code, Codex and any other MCP client. The runs in this post used Claude Code. The code is at [github.com/jaximus808/tandem](https://github.com/jaximus808/tandem) and the docs are at [tdmcli.dev](https://tdmcli.dev).
+It's MIT licensed, it runs on one machine, and there are no accounts. It works with Claude Code, Codex and any other MCP client. The runs in this post used Claude Code. The code is at [github.com/jaximus808/tandem](https://github.com/jaximus808/tandem), and the docs are at [tdmcli.dev](https://tdmcli.dev).
 
-At the hackathon, I knew which SDK we needed before the agents started. That's the kind of decision I'm happy to hand to a script. I'd rather spend the next review figuring out whether the software does what we wanted. At least I can start that review with the commit in front of me.
+At the hackathon, I knew which SDK we needed before the agents started. That's the kind of decision I'm happy to hand to a script. I'd rather spend the next review figuring out whether the software does the job we wanted. At least I can start that review with the commit in front of me.
